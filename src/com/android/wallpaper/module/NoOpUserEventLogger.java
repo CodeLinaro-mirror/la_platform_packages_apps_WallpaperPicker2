@@ -23,6 +23,16 @@ import com.android.wallpaper.module.WallpaperPersister.WallpaperPosition;
 public class NoOpUserEventLogger implements UserEventLogger {
 
     @Override
+    public void logResumed() {
+
+    }
+
+    @Override
+    public void logStopped() {
+
+    }
+
+    @Override
     public void logAppLaunched() {
     }
 
@@ -68,22 +78,6 @@ public class NoOpUserEventLogger implements UserEventLogger {
 
     @Override
     public void logDailyWallpaperRotationHour(int hour) {
-    }
-
-    @Override
-    public void log1DayActive() {
-    }
-
-    @Override
-    public void log7DayActive() {
-    }
-
-    @Override
-    public void log14DayActive() {
-    }
-
-    @Override
-    public void log28DayActive() {
     }
 
     @Override
@@ -138,9 +132,5 @@ public class NoOpUserEventLogger implements UserEventLogger {
 
     @Override
     public void logRestored() {
-    }
-
-    @Override
-    public void logWallpaperPosition(@WallpaperPosition int wallpaperPosition) {
     }
 }
