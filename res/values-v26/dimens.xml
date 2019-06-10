@@ -15,6 +15,6 @@
 -->
 <resources>
     <!-- Dimensions for "single metadata card" configuration. -->
-    <dimen name="single_metadata_card_elevation">0dp</dimen>
-    <dimen name="single_metadata_pane_bottom_offset">-2dp</dimen>
+    <dimen name="single_metadata_card_elevation">4dp</dimen>
+    <dimen name="single_metadata_pane_bottom_offset">12dp</dimen>
 </resources>
