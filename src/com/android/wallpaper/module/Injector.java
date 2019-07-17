@@ -73,6 +73,7 @@ public interface Injector {
     WallpaperRotationRefresher getWallpaperRotationRefresher();
 
     Fragment getPreviewFragment(
+        Context context,
         WallpaperInfo wallpaperInfo,
         @PreviewMode int mode,
         boolean testingModeEnabled);
@@ -80,4 +81,6 @@ public interface Injector {
     PackageStatusNotifier getPackageStatusNotifier(Context context);
 
     IndividualPickerFragment getIndividualPickerFragment(String collectionId);
+
+    LiveWallpaperInfoFactory getLiveWallpaperInfoFactory(Context context);
 }
