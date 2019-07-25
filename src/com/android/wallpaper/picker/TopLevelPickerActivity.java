@@ -28,6 +28,7 @@ import android.os.AsyncTask;
 import android.os.Build.VERSION;
 import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -176,7 +177,7 @@ public class TopLevelPickerActivity extends BaseActivity implements WallpapersUi
         }
 
         if (mDelegate.getFormFactor() == FormFactorChecker.FORM_FACTOR_MOBILE) {
-            initializeMobile();
+            initializeMobile(true /* shouldForceRefresh */);
         } else { // DESKTOP
             initializeDesktop(savedInstanceState);
         }
@@ -185,7 +186,10 @@ public class TopLevelPickerActivity extends BaseActivity implements WallpapersUi
     @Override
     protected void onResume() {
         super.onResume();
-        mUserEventLogger.logResumed();
+        boolean provisioned = Settings.Global.getInt(getContentResolver(),
+                Settings.Global.DEVICE_PROVISIONED, 0) != 0;
+
+        mUserEventLogger.logResumed(provisioned, true);
         // Show the staged 'load wallpaper' or 'set wallpaper' error dialog fragments if there is one
         // that was unable to be shown earlier when this fragment's hosting activity didn't allow
         // committing fragment transactions.
@@ -235,7 +239,7 @@ public class TopLevelPickerActivity extends BaseActivity implements WallpapersUi
         return mDelegate.isReadExternalStoragePermissionGranted();
     }
 
-    private void initializeMobile() {
+    private void initializeMobile(boolean shouldForceRefresh) {
         setContentView(R.layout.activity_single_fragment);
 
         // Set toolbar as the action bar.
@@ -245,7 +249,6 @@ public class TopLevelPickerActivity extends BaseActivity implements WallpapersUi
         FragmentManager fm = getSupportFragmentManager();
         Fragment fragment = fm.findFragmentById(R.id.fragment_container);
 
-        boolean forceCategoryRefresh = false;
         if (fragment == null) {
             // App launch specific logic: log the "app launched" event and set up daily logging.
             mUserEventLogger.logAppLaunched();
@@ -256,11 +259,9 @@ public class TopLevelPickerActivity extends BaseActivity implements WallpapersUi
             fm.beginTransaction()
                     .add(R.id.fragment_container, newFragment)
                     .commit();
-
-            forceCategoryRefresh = true;
         }
 
-        mDelegate.initialize(forceCategoryRefresh);
+        mDelegate.initialize(shouldForceRefresh);
     }
 
     private void initializeDesktop(Bundle savedInstanceState) {
