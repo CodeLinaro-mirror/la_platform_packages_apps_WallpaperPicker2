@@ -83,7 +83,7 @@ public final class ActivityUtils {
      *
      * @param intent activity intent.
      */
-    private static boolean isLaunchedFromSettingsSearch(Intent intent) {
+    public static boolean isLaunchedFromSettingsSearch(Intent intent) {
         return (intent != null && intent.hasExtra(LAUNCH_SETTINGS_SEARCH));
     }
 
@@ -96,5 +96,15 @@ public final class ActivityUtils {
         return (Settings.Secure.getInt(
                 context.getContentResolver(), Settings.Secure.USER_SETUP_COMPLETE, SUW_COMPLETE)
                 == SUW_NOT_YET);
+    }
+
+    /**
+     * Returns true if it's wallpaper only mode.
+     *
+     * @param intent activity intent.
+     */
+    public static boolean isWallpaperOnlyMode(Intent intent) {
+        return "wallpaper_only".equals(
+                intent.getStringExtra("com.android.launcher3.WALLPAPER_FLAVOR"));
     }
 }
