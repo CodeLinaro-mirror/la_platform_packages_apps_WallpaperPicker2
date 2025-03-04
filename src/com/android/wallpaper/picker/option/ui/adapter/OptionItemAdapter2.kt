@@ -32,7 +32,6 @@ import java.lang.ref.WeakReference
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.DisposableHandle
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -47,55 +46,52 @@ class OptionItemAdapter2<T>(
 ) : RecyclerView.Adapter<OptionItemAdapter2.ViewHolder>() {
 
     private val items = mutableListOf<OptionItemViewModel2<T>>()
-    private var setItemsJob: Job? = null
 
     fun setItems(items: List<OptionItemViewModel2<T>>, callback: (() -> Unit)? = null) {
-        setItemsJob?.cancel()
-        setItemsJob =
-            lifecycleOwner.lifecycleScope.launch {
-                val oldItems = this@OptionItemAdapter2.items
-                val newItems = items
-                val diffResult =
-                    withContext(backgroundDispatcher) {
-                        DiffUtil.calculateDiff(
-                            object : DiffUtil.Callback() {
-                                override fun getOldListSize(): Int {
-                                    return oldItems.size
-                                }
+        lifecycleOwner.lifecycleScope.launch {
+            val oldItems = this@OptionItemAdapter2.items
+            val newItems = items
+            val diffResult =
+                withContext(backgroundDispatcher) {
+                    DiffUtil.calculateDiff(
+                        object : DiffUtil.Callback() {
+                            override fun getOldListSize(): Int {
+                                return oldItems.size
+                            }
 
-                                override fun getNewListSize(): Int {
-                                    return newItems.size
-                                }
+                            override fun getNewListSize(): Int {
+                                return newItems.size
+                            }
 
-                                override fun areItemsTheSame(
-                                    oldItemPosition: Int,
-                                    newItemPosition: Int,
-                                ): Boolean {
-                                    val oldItem = oldItems[oldItemPosition]
-                                    val newItem = newItems[newItemPosition]
-                                    return oldItem.key.value == newItem.key.value
-                                }
+                            override fun areItemsTheSame(
+                                oldItemPosition: Int,
+                                newItemPosition: Int,
+                            ): Boolean {
+                                val oldItem = oldItems[oldItemPosition]
+                                val newItem = newItems[newItemPosition]
+                                return oldItem.key.value == newItem.key.value
+                            }
 
-                                override fun areContentsTheSame(
-                                    oldItemPosition: Int,
-                                    newItemPosition: Int,
-                                ): Boolean {
-                                    val oldItem = oldItems[oldItemPosition]
-                                    val newItem = newItems[newItemPosition]
-                                    return oldItem == newItem
-                                }
-                            },
-                            /* detectMoves= */ false,
-                        )
-                    }
-
-                oldItems.clear()
-                oldItems.addAll(items)
-                diffResult.dispatchUpdatesTo(this@OptionItemAdapter2)
-                if (callback != null) {
-                    callback()
+                            override fun areContentsTheSame(
+                                oldItemPosition: Int,
+                                newItemPosition: Int,
+                            ): Boolean {
+                                val oldItem = oldItems[oldItemPosition]
+                                val newItem = newItems[newItemPosition]
+                                return oldItem == newItem
+                            }
+                        },
+                        /* detectMoves= */ false,
+                    )
                 }
+
+            oldItems.clear()
+            oldItems.addAll(items)
+            diffResult.dispatchUpdatesTo(this@OptionItemAdapter2)
+            if (callback != null) {
+                callback()
             }
+        }
     }
 
     class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
