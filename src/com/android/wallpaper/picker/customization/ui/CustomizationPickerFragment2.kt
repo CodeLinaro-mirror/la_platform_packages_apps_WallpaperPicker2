@@ -425,6 +425,7 @@ class CustomizationPickerFragment2 :
                 )
 
             view.post {
+                if (this@CustomizationPickerFragment2.view == null) return@post
                 // Post to wait for the essential view dimensions to be obtained, to further
                 // calculate the motion scene dimensions.
                 if (!isDesktopUi) {
@@ -624,15 +625,12 @@ class CustomizationPickerFragment2 :
         pickerMotionContainer
             .getConstraintSet(R.id.collapsed_header_primary)
             ?.constrainHeight(R.id.preview_header, collapsedHeaderHeight)
-        // For expanded, it needs to show at least one and a half of the entry view below the
-        // wallpaper entry.
-        val expandedHeaderHeight: Int =
+        // For expanded, it needs to show at least half of the entry view below the wallpaper entry.
+        val expandedHeaderHeight =
             (pickerMotionContainer.height -
                     wallpaperPickerEntryExpandedHeight -
                     bottomInset -
-                    resources.getDimensionPixelSize(R.dimen.customization_option_entry_height) *
-                        1.5f)
-                .toInt()
+                    resources.getDimensionPixelSize(R.dimen.customization_option_entry_height) / 2)
                 .coerceAtMost(maxExpandedPagerHeight)
                 .coerceAtLeast(minExpandedPagerHeight)
         pickerMotionContainer
