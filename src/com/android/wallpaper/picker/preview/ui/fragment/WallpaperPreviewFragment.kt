@@ -15,10 +15,13 @@
  */
 package com.android.wallpaper.picker.preview.ui.fragment
 
+import android.app.ActivityOptions
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.IBinder
+import android.transition.Slide
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.SurfaceView
@@ -42,6 +45,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.fragment.findNavController
@@ -68,7 +72,7 @@ import com.android.wallpaper.model.wallpaper.DeviceDisplayType.UNFOLDED
 import com.android.wallpaper.module.logging.UserEventLogger
 import com.android.wallpaper.picker.AppbarFragment
 import com.android.wallpaper.picker.common.preview.ui.binder.PreviewBinder
-import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity2
+import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
 import com.android.wallpaper.picker.preview.ui.util.AnimationUtil
 import com.android.wallpaper.picker.preview.ui.view.ApplyWallpaperScene
 import com.android.wallpaper.picker.preview.ui.view.FullWallpaperPreviewScene
@@ -78,7 +82,7 @@ import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewMod
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
 import com.android.wallpaper.util.DisplayUtils
 import com.android.wallpaper.util.ExtendedWallpaperEffectsUtils
-import com.android.wallpaper.util.LaunchSourceUtils.LAUNCH_SOURCE_LAUNCHER
+import com.android.wallpaper.util.LaunchSourceUtils.LAUNCH_SOURCE_SETTINGS_HOMEPAGE
 import com.android.wallpaper.util.LaunchSourceUtils.WALLPAPER_LAUNCH_SOURCE
 import com.android.wallpaper.util.wallpaperconnection.LiveWallpaperConnectionUtils
 import dagger.hilt.android.AndroidEntryPoint
@@ -234,13 +238,16 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
+        postponeEnterTransition()
         val isFoldable = displayUtils.hasMultiInternalDisplays()
 
         val displaySizes: DisplaySizes = wallpaperPreviewViewModel.displaySizes.value
-        val lockScreenPreview = SurfaceView(context)
-        val homeScreenPreview = SurfaceView(context)
-        val lockScreenUnfoldedPreview: SurfaceView? = if (isFoldable) SurfaceView(context) else null
-        val homeScreenUnfoldedPreview: SurfaceView? = if (isFoldable) SurfaceView(context) else null
+        val lockScreenPreview = SurfaceView(context).apply { init() }
+        val homeScreenPreview = SurfaceView(context).apply { init() }
+        val lockScreenUnfoldedPreview: SurfaceView? =
+            if (isFoldable) SurfaceView(context).apply { init() } else null
+        val homeScreenUnfoldedPreview: SurfaceView? =
+            if (isFoldable) SurfaceView(context).apply { init() } else null
         val onDispatchTouchEventReady:
             (
                 previewTarget: PreviewTarget, onDispatchTouchEvent: (event: MotionEvent) -> Unit,
@@ -492,16 +499,22 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                             .show()
 
                         activity?.let { activityReference ->
+                            activityReference.window?.exitTransition = Slide(Gravity.END)
+                            val launchSource =
+                                activityReference.intent.getStringExtra(WALLPAPER_LAUNCH_SOURCE)
+                                    ?: LAUNCH_SOURCE_SETTINGS_HOMEPAGE
                             val intent =
-                                Intent(activityReference, CustomizationPickerActivity2::class.java)
-                            // Clear the whole Activity stack and restart the
-                            // CustomizationPickerActivity2 to make sure to go back to the main
-                            // screen.
-                            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-                            if (wallpaperPreviewViewModel.isViewAsHome) {
-                                intent.putExtra(WALLPAPER_LAUNCH_SOURCE, LAUNCH_SOURCE_LAUNCHER)
-                            }
-                            activityReference.startActivity(intent)
+                                Intent(activityReference, CustomizationPickerActivity::class.java)
+                            intent.setFlags(
+                                Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
+                            )
+
+                            intent.putExtra(WALLPAPER_LAUNCH_SOURCE, launchSource)
+                            activityReference.startActivity(
+                                intent,
+                                ActivityOptions.makeSceneTransitionAnimation(activityReference)
+                                    .toBundle(),
+                            )
                             activityReference.finish()
                         }
                     },
@@ -681,6 +694,28 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                 Scenes.FullHomeUnfoldedPreview -> false
                 else -> true
             }
+        }
+
+        // Z-order of the surface view. -1 positions the surface view immediately behind the
+        // application's main window.
+        private const val SURFACE_VIEW_ORDER_FRONT: Int = -1
+        // Z-order of the surface view. -2 positions the surface view behind the one of composition
+        // order -1.
+        private const val SURFACE_VIEW_ORDER_BACK: Int = -2
+
+        fun SurfaceView.init() {
+            compositionOrder = SURFACE_VIEW_ORDER_FRONT
+            isVisible = false
+        }
+
+        // Bring the surface view to the composition order of -1
+        fun SurfaceView.toFront() {
+            compositionOrder = SURFACE_VIEW_ORDER_FRONT
+        }
+
+        // Bring the surface view to the composition order of -2
+        fun SurfaceView.toBack() {
+            compositionOrder = SURFACE_VIEW_ORDER_BACK
         }
     }
 }

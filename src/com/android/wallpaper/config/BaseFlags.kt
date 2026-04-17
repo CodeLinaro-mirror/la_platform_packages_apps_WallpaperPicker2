@@ -28,6 +28,7 @@ import com.android.wallpaper.Flags.collapsableReorderedAiWallpapersScreen
 import com.android.wallpaper.Flags.colorPickerUpdateFlag
 import com.android.wallpaper.Flags.composeRefactorFlag
 import com.android.wallpaper.Flags.creativeWallpaperFieldCollectionWallpaper
+import com.android.wallpaper.Flags.enableAiClocks
 import com.android.wallpaper.Flags.enableAndroidPhotopicker
 import com.android.wallpaper.Flags.enablePackThemeEntry
 import com.android.wallpaper.Flags.enableRecentWallpaperDeletion
@@ -35,6 +36,7 @@ import com.android.wallpaper.Flags.enableRecentsDeletionViaProvider
 import com.android.wallpaper.Flags.fullscreenPreviewFlag
 import com.android.wallpaper.Flags.fullscreenPreviewFlowFix
 import com.android.wallpaper.Flags.newCreativeWallpaperCategory
+import com.android.wallpaper.Flags.proactiveSuggestions
 import com.android.wallpaper.Flags.refactorIndividualPickerFlag
 import com.android.wallpaper.Flags.refactorWallpaperInfoFlag
 import com.android.wallpaper.Flags.refactorWallpaperPreviewScreenFlag
@@ -51,6 +53,8 @@ import kotlinx.coroutines.runBlocking
 abstract class BaseFlags {
     private var customizationProviderClient: CustomizationProviderClient? = null
     private var cachedFlags: List<CustomizationProviderClient.Flag>? = null
+
+    open fun isAiClocksEnabled() = enableAiClocks()
 
     // local flag to gate the entry points for magic portrait
     open fun isMagicPortraitEntryPointsEnabled() = true
@@ -177,6 +181,8 @@ abstract class BaseFlags {
     open fun isDesktopSpecificWallpaperCollectionsEnabled() = false
 
     open fun isHideAppLabelEnabled(): Boolean = workspaceItemsLabelHidden()
+
+    open fun isProactiveSuggestionsEnabled(): Boolean = proactiveSuggestions()
 
     @EntryPoint
     @InstallIn(SingletonComponent::class)

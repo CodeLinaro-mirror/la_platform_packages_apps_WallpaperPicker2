@@ -15,6 +15,8 @@
  */
 package com.android.wallpaper.modules
 
+import com.android.customization.picker.clock.ai.ClockStyleViewUtil
+import com.android.customization.picker.clock.ai.DefaultClockStyleViewUtil
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.effects.DefaultEffectsController
 import com.android.wallpaper.effects.EffectsController
@@ -48,7 +50,9 @@ import com.android.wallpaper.picker.category.ui.view.providers.IndividualPickerF
 import com.android.wallpaper.picker.category.ui.view.providers.implementation.DefaultIndividualPickerFactory
 import com.android.wallpaper.picker.category.wrapper.DefaultWallpaperCategoryWrapper
 import com.android.wallpaper.picker.category.wrapper.WallpaperCategoryWrapper
+import com.android.wallpaper.picker.common.preview.ui.binder.DefaultWorkspaceBinder
 import com.android.wallpaper.picker.common.preview.ui.binder.DefaultWorkspaceCallbackBinder
+import com.android.wallpaper.picker.common.preview.ui.binder.WorkspaceBinder
 import com.android.wallpaper.picker.common.preview.ui.binder.WorkspaceCallbackBinder
 import com.android.wallpaper.picker.customization.ui.binder.CustomizationOptionsBinder
 import com.android.wallpaper.picker.customization.ui.binder.DefaultCustomizationOptionsBinder
@@ -193,6 +197,10 @@ abstract class WallpaperPicker2AppModule {
 
     @Binds
     @Singleton
+    abstract fun bindWorkspaceBinder(impl: DefaultWorkspaceBinder): WorkspaceBinder
+
+    @Binds
+    @Singleton
     abstract fun bindWorkspaceCallbackBinder(
         impl: DefaultWorkspaceCallbackBinder
     ): WorkspaceCallbackBinder
@@ -214,6 +222,10 @@ abstract class WallpaperPicker2AppModule {
     abstract fun bindRotationInitializerFactory(
         impl: DefaultRotationInitializerFactory
     ): RotationInitializerFactory
+
+    @Binds
+    @Singleton
+    abstract fun bindClockStyleViewUtil(impl: DefaultClockStyleViewUtil): ClockStyleViewUtil
 
     companion object {
 
